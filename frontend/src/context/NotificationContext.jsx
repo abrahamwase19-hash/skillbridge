@@ -45,10 +45,13 @@ export function NotificationProvider({ children }) {
     let closedByCleanup = false;
 
     const connect = () => {
-      socket = new WebSocket(`${WS_BASE_URL}/ws/notifications?token=${encodeURIComponent(token)}`);
+      const currentToken = localStorage.getItem('findback_access_token');
+      if (!currentToken) return;
+      socket = new WebSocket(`${WS_BASE_URL}/ws/notifications`);
       wsRef.current = socket;
 
       socket.onopen = () => {
+        socket.send(JSON.stringify({ type: 'auth', token: currentToken }));
         pingTimer = setInterval(() => {
           if (socket.readyState === WebSocket.OPEN) {
             socket.send('ping');

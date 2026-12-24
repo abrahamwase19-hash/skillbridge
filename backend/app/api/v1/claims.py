@@ -72,6 +72,30 @@ def submit_claim(
     if duplicate:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="You already have an active claim for this item")
 
+    if payload.lost_item_id:
+        lost_item = db.query(LostItem).filter(LostItem.id == payload.lost_item_id).first()
+        if not lost_item:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lost item not found")
+        role_name = current_user.role.name if current_user.role else "user"
+        if lost_item.user_id != current_user.id and role_name not in ("admin", "moderator"):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to link this lost item")
+
+    match = None
+    if payload.match_id:
+        match = (
+            db.query(ItemMatch)
+            .options(joinedload(ItemMatch.lost_item))
+            .filter(ItemMatch.id == payload.match_id)
+            .first()
+        )
+        if not match:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Match not found")
+        if match.found_item_id != payload.found_item_id:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Match does not reference this found item")
+        role_name = current_user.role.name if current_user.role else "user"
+        if (not match.lost_item or match.lost_item.user_id != current_user.id) and role_name not in ("admin", "moderator"):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to claim via this match")
+
     claim = OwnershipClaim(
         found_item_id=payload.found_item_id,
         lost_item_id=payload.lost_item_id,
@@ -84,10 +108,8 @@ def submit_claim(
     db.add(claim)
     db.flush()
 
-    if payload.match_id:
-        match = db.query(ItemMatch).filter(ItemMatch.id == payload.match_id).first()
-        if match:
-            match.status = "claimed"
+    if match:
+        match.status = "claimed"
 
     create_notification(
         db=db,
@@ -124,6 +146,7 @@ def submit_claim(
 @router.post("/{claim_id}/proof-image")
 async def upload_claim_proof_image(
     claim_id: uuid.UUID,
+    request: Request,
     file: UploadFile = File(...),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -133,10 +156,23 @@ async def upload_claim_proof_image(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Claim not found")
     if claim.claimant_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
+    if claim.status not in ("pending", "under_review"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot modify proof attachment for a finalized or withdrawn claim",
+        )
 
     raw_bytes, _, ext = await validate_and_read_image(file)
     image_url, _, _ = save_image_bytes(raw_bytes, ext, folder="claim_proofs")
     claim.proof_attachment_url = image_url
+    record_audit_log(
+        db=db,
+        action="CLAIM_PROOF_UPLOADED",
+        entity_type="ownership_claim",
+        entity_id=str(claim.id),
+        actor_id=current_user.id,
+        request=request,
+    )
     db.commit()
     return {"proof_attachment_url": image_url}
 

@@ -3,419 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FindBack — Project Output &amp; Code Index</title>
+  <meta http-equiv="refresh" content="0; url=http://localhost:5173/" />
+  <title>FindBack — Redirecting to Website</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #0b1220;
-      --border: #334155;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #6366f1;
-      --accent-2: #38bdf8;
-      --ok: #10b981;
-      --warn: #f59e0b;
-    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    .container { max-width: 1200px; margin: 0 auto; padding: 28px 20px 60px; }
-    header {
+      min-height: 100vh;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-    }
-    h1 { margin: 0; font-size: 1.75rem; }
-    .subtitle { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-      margin-top: 22px;
+      justify-content: center;
+      padding: 24px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f4f6f9;
+      color: #0f172a;
     }
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 32px 28px;
+      text-align: center;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
     }
-    .card h2 { margin: 0 0 8px; font-size: 1.05rem; color: #fff; }
-    .badge {
-      display: inline-block;
-      font-size: 0.75rem;
+    .logo {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 16px;
+      border-radius: 14px;
+      background: #10b981;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 20px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
       font-weight: 700;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.35);
     }
-    .badge.warn {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.35);
+    p {
+      margin: 0 0 22px;
+      font-size: 0.9rem;
+      color: #64748b;
+      line-height: 1.5;
     }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
     a.btn {
       display: inline-block;
-      text-decoration: none;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600;
-      font-size: 0.86rem;
-      padding: 8px 13px;
-      border-radius: 8px;
-    }
-    a.btn.secondary { background: #334155; }
-    a.btn:hover { opacity: 0.92; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 8px; }
-    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; }
-    code {
-      background: var(--panel-2);
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 0.82rem;
-      color: #cbd5e1;
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin: 28px 0 14px;
-    }
-    input[type="search"] {
       width: 100%;
-      max-width: 380px;
-      padding: 10px 14px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: #10b981;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
       font-size: 0.92rem;
     }
-    .section {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 16px;
-      overflow: hidden;
-    }
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      background: rgba(15, 23, 42, 0.45);
-      border-bottom: 1px solid var(--border);
-      font-weight: 700;
-    }
-    .file-list { list-style: none; margin: 0; padding: 8px 14px; }
-    .file-list li {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 7px 4px;
-      border-bottom: 1px solid rgba(51, 65, 85, 0.45);
-      font-size: 0.88rem;
-    }
-    .file-list li:last-child { border-bottom: none; }
-    .file-list a {
-      color: var(--accent-2);
-      text-decoration: none;
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 0.84rem;
-    }
-    .file-list a:hover { text-decoration: underline; }
-    .desc { color: var(--muted); font-size: 0.83rem; }
+    a.btn:hover { background: #059669; }
   </style>
+  <script>
+    window.location.replace("http://localhost:5173/");
+  </script>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>FindBack — Output &amp; Code Index</h1>
-        <div class="subtitle">AI-Powered Smart Lost &amp; Found Management System (`c:\Users\Abraham\Desktop\skillbridge`)</div>
-      </div>
-      <span id="live-status" class="badge warn">Checking live services...</span>
-    </header>
-
-    <div class="grid">
-      <div class="card">
-        <h2>Live Output Links</h2>
-        <div class="desc">Open the running Docker Compose services directly in your browser.</div>
-        <div class="btn-row">
-          <a class="btn" href="http://localhost:5173" target="_blank" rel="noreferrer">Open Frontend (:5173)</a>
-          <a class="btn secondary" href="http://localhost:8000/docs" target="_blank" rel="noreferrer">Swagger API Docs (:8000)</a>
-          <a class="btn secondary" href="http://localhost:8000/health" target="_blank" rel="noreferrer">API Health JSON</a>
-          <a class="btn secondary" href="http://localhost:5173/api/v1/categories" target="_blank" rel="noreferrer">Categories API</a>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Verified Test Output</h2>
-        <div class="desc">Latest observed runs in this workspace:</div>
-        <ul style="margin:10px 0 0; padding-left:18px; font-size:0.86rem;">
-          <li><strong>Backend (<code>pytest -v</code>)</strong>: 14 passed (auth, AI matching, claims, items, security, notifications)</li>
-          <li><strong>Frontend (<code>vitest run</code>)</strong>: 5 passed (components, URL resolution, ProtectedRoute)</li>
-          <li><strong>Frontend Build (<code>vite build</code>)</strong>: 2094 modules built to <code>frontend/dist/</code></li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <h2>Seeded Demo Accounts</h2>
-        <table>
-          <thead><tr><th>Role</th><th>Email</th><th>Password</th></tr></thead>
-          <tbody>
-            <tr><td>Admin</td><td><code>admin@findback.edu</code></td><td><code>Admin1234!</code></td></tr>
-            <tr><td>Moderator</td><td><code>moderator@findback.edu</code></td><td><code>Mod1234!</code></td></tr>
-            <tr><td>User</td><td><code>aisha@findback.edu</code></td><td><code>Student123!</code></td></tr>
-            <tr><td>User</td><td><code>daniel@findback.edu</code></td><td><code>Student123!</code></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="toolbar">
-      <div>
-        <h2 style="margin:0;">Project File &amp; Code Index</h2>
-        <div class="desc">Click any file path to view its source code.</div>
-      </div>
-      <input id="filter" type="search" placeholder="Filter files by name or purpose (e.g. matcher, auth, Page)..." />
-    </div>
-
-    <div id="sections"></div>
+  <div class="card">
+    <div class="logo">F</div>
+    <h1>Opening FindBack...</h1>
+    <p>Redirecting you directly to the FindBack website.</p>
+    <a class="btn" href="http://localhost:5173/">Open FindBack Website</a>
   </div>
-
-  <script>
-    const GROUPS = [
-      {
-        title: "Root, Docker, CI & Docs",
-        items: [
-          ["README.md", "Project overview, quick start, and demo credentials"],
-          ["PROJECT_INDEX.md", "Markdown index with clickable links to every file"],
-          ["docker-compose.yml", "PostgreSQL 16, FastAPI backend, and Nginx/React frontend stack"],
-          [".env.example", "Environment variable template (DB, JWT, CORS, storage, SMTP)"],
-          [".gitignore", "Excludes node_modules, dist, .env, venv, uploads, and DB files"],
-          ["LICENSE", "MIT License"],
-          [".github/workflows/ci.yml", "GitHub Actions CI (pytest, vitest, vite build, compose check)"],
-          ["docs/01_requirements_and_architecture.md", "Requirements & system architecture"],
-          ["docs/02_database_design.md", "Database schema & indexing documentation"],
-          ["docs/03_ai_matching_evaluation.md", "6-factor AI matching design & evaluation metrics"],
-          ["docs/04_api_reference.md", "REST & WebSocket API reference"],
-          ["docs/05_testing_report.md", "Testing & verification report"],
-          ["docs/06_deployment_guide.md", "Deployment instructions"]
-        ]
-      },
-      {
-        title: "Database (PostgreSQL Schema & Seed)",
-        items: [
-          ["database/schema.sql", "11 normalized PostgreSQL tables, constraints, and indexes"],
-          ["database/seed.sql", "Initial roles, categories, and sample seed data"]
-        ]
-      },
-      {
-        title: "Backend — Entrypoint, Config & Core",
-        items: [
-          ["backend/Dockerfile", "Python 3.12 container image with OpenCV system deps"],
-          ["backend/.dockerignore", "Excludes cache, venv, and test artifacts from Docker build"],
-          ["backend/requirements.txt", "FastAPI, SQLAlchemy, OpenCV, Scikit-learn, Alembic, Pytest"],
-          ["backend/pytest.ini", "Pytest configuration"],
-          ["backend/alembic.ini", "Alembic migration configuration"],
-          ["backend/alembic/env.py", "Alembic online/offline migration runner"],
-          ["backend/alembic/script.py.mako", "Alembic revision template"],
-          ["backend/alembic/versions/0001_initial_schema.py", "Initial 11-table Alembic schema migration"],
-          ["backend/app/main.py", "FastAPI app initialization, CORS, static /uploads, /health"],
-          ["backend/app/core/config.py", "Pydantic settings (DB, JWT, CORS, SMTP, storage, thresholds)"],
-          ["backend/app/core/database.py", "SQLAlchemy engine, SessionLocal, and get_db dependency"],
-          ["backend/app/core/dependencies.py", "JWT auth & RBAC role-checking FastAPI dependencies"],
-          ["backend/app/core/rate_limit.py", "SlowAPI rate limiter configuration"],
-          ["backend/app/core/security.py", "Bcrypt password hashing, JWT creation/decoding, reset tokens"]
-        ]
-      },
-      {
-        title: "Backend — Models, Schemas & Services",
-        items: [
-          ["backend/app/models/models.py", "11 SQLAlchemy ORM models (User, LostItem, FoundItem, ItemMatch, etc.)"],
-          ["backend/app/schemas/schemas.py", "Pydantic v2 request/response validation schemas"],
-          ["backend/app/services/auth_service.py", "Registration, login, token refresh, password reset & change"],
-          ["backend/app/services/email_service.py", "SMTP password reset email sender with dev log fallback"],
-          ["backend/app/services/item_service.py", "Lost/found item serialization and sensitive-field masking"],
-          ["backend/app/services/match_service.py", "AI match orchestration, persistence, and threshold filtering"],
-          ["backend/app/services/notification_service.py", "Persistent notifications + real-time WebSocket push"],
-          ["backend/app/services/storage_service.py", "Validated local disk or Cloudinary image uploads"],
-          ["backend/app/services/audit_service.py", "Immutable security & moderation audit logging"],
-          ["backend/app/services/seed_service.py", "Automatic demo account & sample data seeding"],
-          ["backend/app/services/ws_manager.py", "Authenticated WebSocket connection manager"]
-        ]
-      },
-      {
-        title: "Backend — REST & WebSocket API Routes",
-        items: [
-          ["backend/app/api/v1/router.py", "Central /api/v1 router registration"],
-          ["backend/app/api/v1/auth.py", "Register, login, refresh, password reset, /me"],
-          ["backend/app/api/v1/users.py", "Profile endpoints & admin user management"],
-          ["backend/app/api/v1/categories.py", "Item taxonomy categories endpoint"],
-          ["backend/app/api/v1/lost_items.py", "Lost item CRUD & image upload endpoints"],
-          ["backend/app/api/v1/found_items.py", "Found item CRUD & image upload endpoints"],
-          ["backend/app/api/v1/items_search.py", "Public browse/search across lost & found reports"],
-          ["backend/app/api/v1/matches.py", "AI matches list, weight tuning, recompute, and evaluation"],
-          ["backend/app/api/v1/claims.py", "Ownership claim submission, proof upload, and moderator review"],
-          ["backend/app/api/v1/notifications.py", "Notification list, unread count, mark read"],
-          ["backend/app/api/v1/admin.py", "Admin KPIs, report moderation, audit logs, CSV export"],
-          ["backend/app/api/v1/ws.py", "WebSocket endpoint /api/v1/ws/notifications"]
-        ]
-      },
-      {
-        title: "Backend — 6-Factor AI Matching Engine",
-        items: [
-          ["backend/app/ai/matcher.py", "Weighted 6-factor scoring & human-readable explanation builder"],
-          ["backend/app/ai/text_similarity.py", "Scikit-learn TF-IDF + synonym-normalized token overlap"],
-          ["backend/app/ai/image_similarity.py", "OpenCV HSV histogram, Sobel gradient, aHash, and ORB keypoints"],
-          ["backend/app/ai/geo_temporal.py", "Haversine geographic decay, zone matching, and date proximity"],
-          ["backend/app/ai/preprocessor.py", "Text normalization, synonym expansion, and color taxonomy"],
-          ["backend/app/ai/evaluator.py", "Precision, Recall, F1, and threshold evaluation metrics"]
-        ]
-      },
-      {
-        title: "Backend — Pytest Suite",
-        items: [
-          ["backend/tests/conftest.py", "SQLite test DB fixtures, TestClient, and auth helpers"],
-          ["backend/tests/test_auth.py", "Registration, duplicate email, password reset & email delivery"],
-          ["backend/tests/test_items.py", "Lost/found creation, image upload, browse, sensitive masking"],
-          ["backend/tests/test_ai_matching.py", "Text/image matching differentiation & Precision/Recall/F1"],
-          ["backend/tests/test_claims.py", "Ownership claim workflow & moderator recovery approval"],
-          ["backend/tests/test_admin_notifications.py", "Notifications, unread counts, and admin KPI stats"],
-          ["backend/tests/test_security.py", "RBAC 403 checks, malicious upload rejection, SQLi & prod secret check"]
-        ]
-      },
-      {
-        title: "Frontend — Config, API & Context",
-        items: [
-          ["frontend/Dockerfile", "Multi-stage Node 22 build + Nginx Alpine runtime"],
-          ["frontend/.dockerignore", "Excludes node_modules and dist from Docker build context"],
-          ["frontend/nginx.conf", "SPA routing + /api and /uploads reverse proxy with WebSockets"],
-          ["frontend/package.json", "React 18, Vite, Tailwind CSS, Recharts, Vitest scripts"],
-          ["frontend/vite.config.js", "Vite dev server proxy & Vitest config"],
-          ["frontend/tailwind.config.js", "Tailwind CSS configuration"],
-          ["frontend/postcss.config.js", "PostCSS plugins"],
-          ["frontend/index.html", "SPA HTML shell"],
-          ["frontend/src/main.jsx", "React entrypoint"],
-          ["frontend/src/App.jsx", "All public, user, moderator, and admin routes"],
-          ["frontend/src/index.css", "Tailwind utilities and shared component styles"],
-          ["frontend/src/api/client.js", "Axios client, JWT refresh interceptor, and WS URL builder"],
-          ["frontend/src/api/endpoints.js", "Typed API wrapper objects for all backend endpoints"],
-          ["frontend/src/context/AuthContext.jsx", "Auth session, login/logout, and role state"],
-          ["frontend/src/context/NotificationContext.jsx", "Real-time WebSocket notifications & unread counter"],
-          ["frontend/src/context/ToastContext.jsx", "Global toast alerts"]
-        ]
-      },
-      {
-        title: "Frontend — UI Components, Pages & Tests",
-        items: [
-          ["frontend/src/components/BrandLogo.jsx", "FindBack logo component"],
-          ["frontend/src/components/ConfirmDialog.jsx", "Reusable confirmation modal"],
-          ["frontend/src/components/EmptyState.jsx", "Empty state placeholder"],
-          ["frontend/src/components/ErrorBoundary.jsx", "React error boundary"],
-          ["frontend/src/components/ItemCard.jsx", "Lost/found item preview card"],
-          ["frontend/src/components/ItemReportForm.jsx", "Shared lost/found reporting form with map/image upload"],
-          ["frontend/src/components/Layout.jsx", "Page layout wrapper"],
-          ["frontend/src/components/Navbar.jsx", "Role-aware navigation bar + notification badge"],
-          ["frontend/src/components/PageHeader.jsx", "Page title header"],
-          ["frontend/src/components/ProtectedRoute.jsx", "Auth & RBAC route guard"],
-          ["frontend/src/components/StatusBadge.jsx", "Normalized item/claim status badge"],
-          ["frontend/src/pages/LandingPage.jsx", "Public landing page with AI matching preview"],
-          ["frontend/src/pages/LoginPage.jsx", "Sign in, password reset UI, and sandbox demo quick-fill"],
-          ["frontend/src/pages/RegisterPage.jsx", "Account registration page"],
-          ["frontend/src/pages/BrowseItemsPage.jsx", "Public search and filter across reported items"],
-          ["frontend/src/pages/ItemDetailsPage.jsx", "Item detail view and claim trigger"],
-          ["frontend/src/pages/UserDashboardPage.jsx", "User reports, matches, and claims overview"],
-          ["frontend/src/pages/ReportLostItemPage.jsx", "Report lost item page"],
-          ["frontend/src/pages/ReportFoundItemPage.jsx", "Report found item page"],
-          ["frontend/src/pages/PossibleMatchesPage.jsx", "6-factor AI match score breakdown & actions"],
-          ["frontend/src/pages/OwnershipClaimPage.jsx", "Submit & track ownership claims with proof image"],
-          ["frontend/src/pages/NotificationsPage.jsx", "Real-time & historical notification center"],
-          ["frontend/src/pages/UserProfilePage.jsx", "Profile update & password change"],
-          ["frontend/src/pages/AdminDashboardPage.jsx", "KPIs, Recharts analytics, AI weight tuning & CSV export"],
-          ["frontend/src/pages/ReportManagementPage.jsx", "Moderator/admin report review & status updates"],
-          ["frontend/src/pages/UserManagementPage.jsx", "Admin user activation & role assignment"],
-          ["frontend/src/tests/setup.js", "Vitest + jest-dom setup"],
-          ["frontend/src/tests/App.test.jsx", "Frontend component, URL helper, and route tests"]
-        ]
-      }
-    ];
-
-    const sectionsEl = document.getElementById("sections");
-    const filterEl = document.getElementById("filter");
-
-    function render(query = "") {
-      const q = query.trim().toLowerCase();
-      sectionsEl.innerHTML = "";
-      for (const group of GROUPS) {
-        const filtered = group.items.filter(([path, desc]) =>
-          !q || path.toLowerCase().includes(q) || desc.toLowerCase().includes(q)
-        );
-        if (!filtered.length) continue;
-
-        const sec = document.createElement("div");
-        sec.className = "section";
-
-        const head = document.createElement("div");
-        head.className = "section-head";
-        head.innerHTML = `<span>${group.title}</span><span class="desc">${filtered.length} files</span>`;
-        sec.appendChild(head);
-
-        const ul = document.createElement("ul");
-        ul.className = "file-list";
-        for (const [path, desc] of filtered) {
-          const li = document.createElement("li");
-          const a = document.createElement("a");
-          a.href = path;
-          a.target = "_blank";
-          a.rel = "noreferrer";
-          a.textContent = path;
-          const span = document.createElement("span");
-          span.className = "desc";
-          span.textContent = desc;
-          li.appendChild(a);
-          li.appendChild(span);
-          ul.appendChild(li);
-        }
-        sec.appendChild(ul);
-        sectionsEl.appendChild(sec);
-      }
-    }
-
-    filterEl.addEventListener("input", (e) => render(e.target.value));
-    render();
-
-    fetch("http://localhost:8000/health")
-      .then((r) => r.json())
-      .then((d) => {
-        const badge = document.getElementById("live-status");
-        if (d && d.status === "ok") {
-          badge.textContent = `Live: ${d.service} v${d.version}`;
-          badge.classList.remove("warn");
-        }
-      })
-      .catch(() => {
-        const badge = document.getElementById("live-status");
-        badge.textContent = "Backend offline (start with docker compose up -d)";
-      });
-  </script>
 </body>
 </html>

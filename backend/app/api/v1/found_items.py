@@ -2,7 +2,7 @@ from datetime import date
 from typing import Optional
 import uuid
 
-from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile, status
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import get_db
@@ -87,7 +87,12 @@ def list_found_items(
         joinedload(FoundItem.images),
     )
 
-    if mine and current_user:
+    if mine:
+        if not current_user:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Authentication required when filtering by mine=true",
+            )
         query = query.filter(FoundItem.user_id == current_user.id)
     else:
         query = query.filter(FoundItem.status != "removed")
@@ -137,6 +142,8 @@ def get_found_item(
 ):
     item = get_found_item_or_404(db, item_id)
     include_sensitive = can_view_sensitive_item_fields(item, current_user)
+    if item.status == "removed" and not include_sensitive:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Found item not found")
     return serialize_item_summary(item, "found", include_sensitive=include_sensitive)
 
 

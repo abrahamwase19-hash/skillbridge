@@ -35,23 +35,27 @@ export default function NotificationsPage() {
                 type="button"
                 onClick={() => setUnreadOnly(false)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  !unreadOnly ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
+                  !unreadOnly ? 'bg-[#1b2430] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                All
+                All ({notifications.length})
               </button>
               <button
                 type="button"
                 onClick={() => setUnreadOnly(true)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  unreadOnly ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
+                  unreadOnly ? 'bg-[#1b2430] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 Unread ({unreadCount})
               </button>
             </div>
             {unreadCount > 0 && (
-              <button type="button" onClick={handleMarkAll} className="btn-secondary !py-2 text-xs">
+              <button
+                type="button"
+                onClick={handleMarkAll}
+                className="btn-accent !py-2 text-xs"
+              >
                 <CheckCheck className="h-4 w-4" /> Mark all read
               </button>
             )}
@@ -71,8 +75,8 @@ export default function NotificationsPage() {
             <div
               key={n.id}
               onClick={() => !n.is_read && markRead(n.id)}
-              className={`card cursor-pointer p-4 transition hover:border-slate-300 ${
-                n.is_read ? 'bg-white' : 'border-indigo-200 bg-indigo-50/40'
+              className={`card-interactive cursor-pointer p-4 ${
+                n.is_read ? 'bg-white' : 'border-indigo-300 bg-indigo-50/45 ring-1 ring-indigo-500/10'
               }`}
             >
               <div className="flex items-start justify-between gap-4">

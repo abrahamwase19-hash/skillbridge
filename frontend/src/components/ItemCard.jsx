@@ -64,13 +64,16 @@ export default function ItemCard({ item, view = 'grid' }) {
     >
       <div className="relative h-48 w-full overflow-hidden bg-slate-100">
         {imgUrl ? (
-          <img
-            src={imgUrl}
-            alt={item.item_name}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-          />
+          <>
+            <img
+              src={imgUrl}
+              alt={item.item_name}
+              className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/35 to-transparent" />
+          </>
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200/70 text-slate-400">
+          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-slate-100 via-slate-50 to-indigo-50/60 text-slate-400">
             <Package className="h-9 w-9 stroke-[1.5]" />
             <span className="mt-1.5 text-[11px] font-medium text-slate-500">No photo provided</span>
           </div>

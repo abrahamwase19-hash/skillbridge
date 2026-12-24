@@ -202,6 +202,14 @@ def get_audit_logs(
     ]
 
 
+def _csv_safe(value: object) -> str:
+    """Neutralize spreadsheet formula-injection prefixes in CSV exports."""
+    text = "" if value is None else str(value)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return f"'{text}"
+    return text
+
+
 @router.get("/reports/export")
 def export_reports_csv(
     current_user: User = Depends(require_roles(["admin"])),
@@ -215,26 +223,26 @@ def export_reports_csv(
         writer.writerow([
             "lost",
             str(item.id),
-            item.item_name,
-            item.category.name if item.category else "",
-            item.color,
-            item.location_name,
+            _csv_safe(item.item_name),
+            _csv_safe(item.category.name if item.category else ""),
+            _csv_safe(item.color),
+            _csv_safe(item.location_name),
             item.date_lost.isoformat(),
-            item.status,
-            item.user.email if item.user else "",
+            _csv_safe(item.status),
+            _csv_safe(item.user.email if item.user else ""),
         ])
 
     for item in db.query(FoundItem).options(joinedload(FoundItem.category), joinedload(FoundItem.user)).all():
         writer.writerow([
             "found",
             str(item.id),
-            item.item_name,
-            item.category.name if item.category else "",
-            item.color,
-            item.location_name,
+            _csv_safe(item.item_name),
+            _csv_safe(item.category.name if item.category else ""),
+            _csv_safe(item.color),
+            _csv_safe(item.location_name),
             item.date_found.isoformat(),
-            item.status,
-            item.user.email if item.user else "",
+            _csv_safe(item.status),
+            _csv_safe(item.user.email if item.user else ""),
         ])
 
     return Response(

@@ -53,29 +53,29 @@ export default function LandingPage() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-slate-950 py-20 text-white sm:py-24 lg:py-28">
+      <section className="relative overflow-hidden bg-[#1b2430] py-20 text-white sm:py-24 lg:py-28">
         <div
-          className="pointer-events-none absolute inset-0 opacity-25"
+          className="pointer-events-none absolute inset-0 opacity-20"
           style={{
             backgroundImage:
               'radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.35) 1px, transparent 0)',
             backgroundSize: '28px 28px',
           }}
         />
-        <div className="pointer-events-none absolute -left-24 top-0 h-96 w-96 rounded-full bg-indigo-600/25 blur-3xl" />
+        <div className="pointer-events-none absolute -left-24 top-0 h-96 w-96 rounded-full bg-[#10b981]/20 blur-3xl" />
         <div className="pointer-events-none absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-sky-500/20 blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3.5 py-1.5 text-xs font-semibold text-indigo-200">
-                <Sparkles className="h-3.5 w-3.5 text-sky-300" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-200">
+                <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
                 Enterprise Campus Lost &amp; Found Operations
               </div>
 
               <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
                 Reuniting Campus Items{' '}
-                <span className="bg-gradient-to-r from-indigo-300 via-sky-300 to-emerald-300 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-emerald-300 via-teal-300 to-sky-300 bg-clip-text text-transparent">
                   Intelligently
                 </span>
               </h1>
@@ -89,7 +89,7 @@ export default function LandingPage() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   to={isAuthenticated ? '/report-lost' : '/register'}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-950/50 transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#10b981] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-950/50 transition hover:bg-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-400"
                 >
                   {isAuthenticated ? 'Report Lost Item' : 'Create Campus Account'}
                   <ArrowRight className="h-4 w-4" />
@@ -264,9 +264,9 @@ export default function LandingPage() {
           </div>
         </div>
 
-        <div className="mt-14 overflow-hidden rounded-3xl bg-slate-900 p-8 text-white shadow-xl sm:flex sm:items-center sm:justify-between sm:p-10">
+        <div className="mt-14 overflow-hidden rounded-3xl bg-[#1b2430] p-8 text-white shadow-xl sm:flex sm:items-center sm:justify-between sm:p-10">
           <div className="max-w-xl">
-            <p className="text-xs font-bold uppercase tracking-wider text-sky-300">
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
               Campus Operations Ready
             </p>
             <h3 className="mt-2 text-2xl font-extrabold">
@@ -286,7 +286,7 @@ export default function LandingPage() {
             </Link>
             <Link
               to="/report-found"
-              className="rounded-xl border border-white/25 bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-500"
+              className="rounded-xl bg-[#10b981] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#059669]"
             >
               Report Found
             </Link>

@@ -34,7 +34,8 @@ def login(request: Request, payload: UserLogin, db: Session = Depends(get_db)):
 
 
 @router.post("/refresh", response_model=TokenResponse)
-def refresh_token(payload: RefreshTokenRequest, db: Session = Depends(get_db)):
+@limiter.limit(settings.RATE_LIMIT_AUTH)
+def refresh_token(request: Request, payload: RefreshTokenRequest, db: Session = Depends(get_db)):
     return auth_service.refresh_access_token(db=db, refresh_token=payload.refresh_token)
 
 
@@ -55,6 +56,7 @@ def confirm_password_reset(request: Request, payload: PasswordResetConfirm, db: 
 
 
 @router.post("/change-password")
+@limiter.limit(settings.RATE_LIMIT_AUTH)
 def change_password(
     request: Request,
     payload: PasswordChangeRequest,

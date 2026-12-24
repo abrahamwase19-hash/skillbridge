@@ -261,3 +261,11 @@ class AuditLog(Base):
     created_at = Column(DateTime(timezone=True), nullable=False, default=utcnow)
 
     actor = relationship("User")
+
+
+class SystemSetting(Base):
+    __tablename__ = "system_settings"
+
+    key = Column(String(80), primary_key=True)
+    value = Column(JSONType, nullable=False, default=dict)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)

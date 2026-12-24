@@ -8,19 +8,34 @@ import StatusBadge from '../components/StatusBadge';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
+const DEFAULT_WEIGHTS = {
+  text: 0.25,
+  image: 0.30,
+  category: 0.15,
+  color: 0.10,
+  location: 0.10,
+  date: 0.10,
+};
+
 export default function PossibleMatchesPage() {
   const { isStaff } = useAuth();
   const toast = useToast();
   const [matches, setMatches] = useState([]);
+  const [weights, setWeights] = useState(DEFAULT_WEIGHTS);
   const [loading, setLoading] = useState(true);
   const [showAllStaff, setShowAllStaff] = useState(false);
   const [statusFilter, setStatusFilter] = useState('all');
 
   const loadMatches = () => {
     setLoading(true);
-    matchesAPI
-      .list({ mine: !showAllStaff })
-      .then(({ data }) => setMatches(data || []))
+    Promise.all([
+      matchesAPI.list({ mine: !showAllStaff }),
+      matchesAPI.getWeights().catch(() => ({ data: DEFAULT_WEIGHTS })),
+    ])
+      .then(([mRes, wRes]) => {
+        setMatches(mRes.data || []);
+        if (wRes?.data) setWeights({ ...DEFAULT_WEIGHTS, ...wRes.data });
+      })
       .catch(() => toast.error('Load failed', 'Could not load AI matches.'))
       .finally(() => setLoading(false));
   };
@@ -39,14 +54,22 @@ export default function PossibleMatchesPage() {
     }
   };
 
+  const pct = (key) => Math.round((Number(weights[key]) || 0) * 100);
+
   const scoreBars = (m) => [
-    { label: 'Text (25%)', val: Math.round(m.text_score * 100) },
-    { label: 'Image (30%)', val: Math.round(m.image_score * 100) },
-    { label: 'Category (15%)', val: Math.round(m.category_score * 100) },
-    { label: 'Color (10%)', val: Math.round(m.color_score * 100) },
-    { label: 'Location (10%)', val: Math.round(m.location_score * 100) },
-    { label: 'Date (10%)', val: Math.round(m.date_score * 100) },
+    { label: `Text (${pct('text')}%)`, val: Math.round(m.text_score * 100), color: 'bg-indigo-600' },
+    { label: `Image (${pct('image')}%)`, val: Math.round(m.image_score * 100), color: 'bg-sky-500' },
+    { label: `Category (${pct('category')}%)`, val: Math.round(m.category_score * 100), color: 'bg-emerald-500' },
+    { label: `Color (${pct('color')}%)`, val: Math.round(m.color_score * 100), color: 'bg-amber-500' },
+    { label: `Location (${pct('location')}%)`, val: Math.round(m.location_score * 100), color: 'bg-violet-500' },
+    { label: `Date (${pct('date')}%)`, val: Math.round(m.date_score * 100), color: 'bg-rose-500' },
   ];
+
+  const matchBadgeStyle = (pctScore) => {
+    if (pctScore >= 75) return 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/20';
+    if (pctScore >= 55) return 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20';
+    return 'bg-slate-900 text-white';
+  };
 
   const visibleMatches =
     statusFilter === 'all' ? matches : matches.filter((m) => m.status === statusFilter);
@@ -121,7 +144,7 @@ export default function PossibleMatchesPage() {
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-slate-900 px-3 py-1 font-mono text-xs font-bold text-white">
+                    <span className={`rounded-full px-3 py-1 font-mono text-xs font-bold ${matchBadgeStyle(m.match_percentage)}`}>
                       {m.match_percentage}% Match
                     </span>
                     <StatusBadge status={m.status} />
@@ -209,7 +232,7 @@ export default function PossibleMatchesPage() {
                       </div>
                       <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
                         <div
-                          className="h-full rounded-full bg-indigo-600"
+                          className={`h-full rounded-full ${bar.color}`}
                           style={{ width: `${bar.val}%` }}
                         />
                       </div>

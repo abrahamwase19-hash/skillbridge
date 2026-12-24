@@ -1,6 +1,6 @@
 import { Filter, LayoutGrid, List, PlusCircle, RotateCcw, Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { categoriesAPI, itemsAPI } from '../api/endpoints';
 import EmptyState from '../components/EmptyState';
 import ItemCard from '../components/ItemCard';
@@ -20,14 +20,22 @@ const INITIAL_FILTERS = {
 
 export default function BrowseItemsPage() {
   const { isAuthenticated } = useAuth();
+  const [searchParams] = useSearchParams();
+  const initialQuery = searchParams.get('q') || '';
   const [items, setItems] = useState([]);
   const [categories, setCategories] = useState([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState('grid');
-  const [searchInput, setSearchInput] = useState('');
-  const [filters, setFilters] = useState(INITIAL_FILTERS);
+  const [searchInput, setSearchInput] = useState(initialQuery);
+  const [filters, setFilters] = useState(() => ({ ...INITIAL_FILTERS, q: initialQuery }));
+
+  useEffect(() => {
+    const urlQuery = searchParams.get('q') || '';
+    setSearchInput(urlQuery);
+    setFilters((f) => (f.q === urlQuery ? f : { ...f, q: urlQuery, page: 1 }));
+  }, [searchParams]);
 
   useEffect(() => {
     categoriesAPI
@@ -121,7 +129,7 @@ export default function BrowseItemsPage() {
               </button>
             </div>
             {isAuthenticated && (
-              <Link to="/report-lost" className="btn-primary !py-2 text-xs">
+              <Link to="/report-lost" className="btn-accent !py-2 text-xs shadow-lg shadow-indigo-950/40">
                 <PlusCircle className="h-4 w-4" /> New Report
               </Link>
             )}

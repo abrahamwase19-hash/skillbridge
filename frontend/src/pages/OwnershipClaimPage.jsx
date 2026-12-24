@@ -1,6 +1,7 @@
-import { CheckCircle2, FileCheck2, MapPin, ShieldCheck, Upload, X, XCircle } from 'lucide-react';
+import { CheckCircle2, ExternalLink, FileCheck2, MapPin, ShieldCheck, Upload, X, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { resolveImageUrl } from '../api/client';
 import { claimsAPI, itemsAPI } from '../api/endpoints';
 import EmptyState from '../components/EmptyState';
 import PageHeader from '../components/PageHeader';
@@ -263,6 +264,26 @@ export default function OwnershipClaimPage() {
                       <span className="font-semibold text-slate-800">Identifier: </span>
                       <span className="font-mono">{c.serial_or_identifier}</span>
                     </p>
+                  )}
+                  {c.proof_attachment_url && (
+                    <div className="pt-1">
+                      <p className="mb-1.5 text-xs font-semibold text-slate-800">Supporting Proof Attachment:</p>
+                      <a
+                        href={resolveImageUrl(c.proof_attachment_url)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-2 text-xs font-semibold text-emerald-700 hover:border-emerald-300"
+                      >
+                        <img
+                          src={resolveImageUrl(c.proof_attachment_url)}
+                          alt={`Proof attachment for ${c.found_item_name}`}
+                          className="h-14 w-14 rounded-lg object-cover"
+                        />
+                        <span className="inline-flex items-center gap-1">
+                          View full attachment <ExternalLink className="h-3.5 w-3.5" />
+                        </span>
+                      </a>
+                    </div>
                   )}
                   {c.review_notes && (
                     <p className="border-t border-slate-200 pt-2.5 text-xs font-medium text-indigo-800">

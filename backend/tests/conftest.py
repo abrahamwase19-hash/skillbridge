@@ -1,5 +1,7 @@
+import atexit
 import os
 from pathlib import Path
+import shutil
 import tempfile
 
 import pytest
@@ -7,24 +9,38 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+TEST_TEMP_DIR = tempfile.mkdtemp(prefix="findback_test_")
+SQLALCHEMY_TEST_URL = f"sqlite:///{Path(TEST_TEMP_DIR) / 'test_findback.db'}"
+os.environ["DATABASE_URL"] = SQLALCHEMY_TEST_URL
 os.environ["STORAGE_PROVIDER"] = "local"
-TEST_UPLOAD_DIR = tempfile.mkdtemp(prefix="findback_test_uploads_")
+TEST_UPLOAD_DIR = str(Path(TEST_TEMP_DIR) / "uploads")
 os.environ["LOCAL_UPLOAD_DIR"] = TEST_UPLOAD_DIR
 
+import app.ai.matcher as matcher_module  # noqa: E402
 from app.api.v1.categories import ensure_default_categories  # noqa: E402
 from app.core.database import Base, get_db  # noqa: E402
+from app.core.rate_limit import limiter  # noqa: E402
 from app.core.security import hash_password  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Role, User  # noqa: E402
 from app.services.auth_service import ensure_default_roles_and_categories  # noqa: E402
 
-SQLALCHEMY_TEST_URL = "sqlite:///./test_findback.db"
+matcher_module.WEIGHTS_FILE = Path(TEST_TEMP_DIR) / "weights.json"
 engine = create_engine(SQLALCHEMY_TEST_URL, connect_args={"check_same_thread": False})
+
+
+def _cleanup_test_dir() -> None:
+    engine.dispose()
+    shutil.rmtree(TEST_TEMP_DIR, ignore_errors=True)
+
+
+atexit.register(_cleanup_test_dir)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 @pytest.fixture(scope="function")
 def db_session():
+    limiter.reset()
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     db = TestingSessionLocal()

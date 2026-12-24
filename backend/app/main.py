@@ -10,7 +10,8 @@ from slowapi.errors import RateLimitExceeded
 
 from app.api.v1.router import api_router
 from app.core.config import settings
-from app.core.database import Base, SessionLocal, engine
+from app.core.database import SessionLocal
+from app.core.migrations import run_startup_migrations
 from app.core.rate_limit import limiter
 from app.services.seed_service import seed_demo_data
 from app.services.ws_manager import ws_manager
@@ -20,7 +21,7 @@ from app.services.ws_manager import ws_manager
 async def lifespan(app: FastAPI):
     ws_manager.set_event_loop(asyncio.get_running_loop())
     Path(settings.LOCAL_UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
-    Base.metadata.create_all(bind=engine)
+    run_startup_migrations()
     db = SessionLocal()
     try:
         seed_demo_data(db)
@@ -29,10 +30,15 @@ async def lifespan(app: FastAPI):
     yield
 
 
+is_production = settings.ENVIRONMENT.lower().strip() == "production"
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
     description="FindBack: AI-Powered Smart Lost and Found Management System API",
+    docs_url=None if is_production else "/docs",
+    redoc_url=None if is_production else "/redoc",
+    openapi_url=None if is_production else "/openapi.json",
     lifespan=lifespan,
 )
 

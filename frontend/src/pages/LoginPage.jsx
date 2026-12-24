@@ -93,7 +93,7 @@ export default function LoginPage() {
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="card grid overflow-hidden lg:grid-cols-12">
         {/* Left Brand Panel */}
-        <div className="hidden flex-col justify-between bg-slate-950 p-8 text-white lg:col-span-5 lg:flex">
+        <div className="hidden flex-col justify-between bg-[#1b2430] p-8 text-white lg:col-span-5 lg:flex">
           <div>
             <BrandLogo dark showSubtitle />
             <h2 className="mt-8 text-2xl font-extrabold leading-snug text-white">

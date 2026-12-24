@@ -9,6 +9,7 @@ from app.models.models import (
     OwnershipClaim,
     RecoveredItem,
     Role,
+    SystemSetting,
     User,
 )
 
@@ -24,4 +25,5 @@ __all__ = [
     "Notification",
     "RecoveredItem",
     "AuditLog",
+    "SystemSetting",
 ]

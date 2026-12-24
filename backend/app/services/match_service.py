@@ -155,7 +155,7 @@ def run_matching_for_lost_item(db: Session, lost_item_id: uuid.UUID, notify: boo
         .all()
     )
 
-    weights = get_match_weights()
+    weights = get_match_weights(db=db)
     lost_snap = _build_lost_snapshot(lost_item)
     created_matches: List[ItemMatch] = []
 
@@ -187,7 +187,7 @@ def run_matching_for_found_item(db: Session, found_item_id: uuid.UUID, notify: b
         .all()
     )
 
-    weights = get_match_weights()
+    weights = get_match_weights(db=db)
     found_snap = _build_found_snapshot(found_item)
     created_matches: List[ItemMatch] = []
 
@@ -216,7 +216,7 @@ def recompute_all_matches(db: Session) -> int:
         .filter(FoundItem.status.in_(ACTIVE_MATCH_STATUSES))
         .all()
     )
-    weights = get_match_weights()
+    weights = get_match_weights(db=db)
     count = 0
     for lost_item in lost_items:
         lost_snap = _build_lost_snapshot(lost_item)

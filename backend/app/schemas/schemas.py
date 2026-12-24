@@ -15,6 +15,12 @@ class RoleOut(BaseModel):
     description: Optional[str] = None
 
 
+def _validate_password_complexity(v: str) -> str:
+    if not any(c.isalpha() for c in v) or not any(c.isdigit() for c in v):
+        raise ValueError("Password must contain at least one letter and one number")
+    return v
+
+
 class UserRegister(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=120)
     email: EmailStr
@@ -27,9 +33,7 @@ class UserRegister(BaseModel):
     @field_validator("password")
     @classmethod
     def validate_password_strength(cls, v: str) -> str:
-        if not any(c.isalpha() for c in v) or not any(c.isdigit() for c in v):
-            raise ValueError("Password must contain at least one letter and one number")
-        return v
+        return _validate_password_complexity(v)
 
 
 class UserLogin(BaseModel):
@@ -52,14 +56,17 @@ class PasswordResetConfirm(BaseModel):
     @field_validator("new_password")
     @classmethod
     def validate_password_strength(cls, v: str) -> str:
-        if not any(c.isalpha() for c in v) or not any(c.isdigit() for c in v):
-            raise ValueError("Password must contain at least one letter and one number")
-        return v
+        return _validate_password_complexity(v)
 
 
 class PasswordChangeRequest(BaseModel):
     current_password: str
     new_password: str = Field(..., min_length=8, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_password_strength(cls, v: str) -> str:
+        return _validate_password_complexity(v)
 
 
 class UserProfileUpdate(BaseModel):
@@ -118,6 +125,22 @@ class CategoryOut(BaseModel):
     slug: str
     description: Optional[str] = None
     icon: Optional[str] = None
+
+
+class CategoryCreate(BaseModel):
+    parent_id: Optional[int] = None
+    name: str = Field(..., min_length=2, max_length=80)
+    slug: Optional[str] = Field(default=None, min_length=2, max_length=80)
+    description: Optional[str] = Field(default=None, max_length=500)
+    icon: Optional[str] = Field(default="Package", max_length=50)
+
+
+class CategoryUpdate(BaseModel):
+    parent_id: Optional[int] = None
+    name: Optional[str] = Field(default=None, min_length=2, max_length=80)
+    slug: Optional[str] = Field(default=None, min_length=2, max_length=80)
+    description: Optional[str] = Field(default=None, max_length=500)
+    icon: Optional[str] = Field(default=None, max_length=50)
 
 
 class ItemImageOut(BaseModel):

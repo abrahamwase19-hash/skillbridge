@@ -23,6 +23,8 @@ export default function UserDashboardPage() {
   const toast = useToast();
   const [lostItems, setLostItems] = useState([]);
   const [foundItems, setFoundItems] = useState([]);
+  const [lostTotal, setLostTotal] = useState(0);
+  const [foundTotal, setFoundTotal] = useState(0);
   const [matches, setMatches] = useState([]);
   const [claims, setClaims] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -35,8 +37,12 @@ export default function UserDashboardPage() {
       claimsAPI.list({ mine: true }),
     ])
       .then(([lRes, fRes, mRes, cRes]) => {
-        setLostItems(lRes.data.items || []);
-        setFoundItems(fRes.data.items || []);
+        const lostList = lRes.data.items || [];
+        const foundList = fRes.data.items || [];
+        setLostItems(lostList);
+        setFoundItems(foundList);
+        setLostTotal(lRes.data.total ?? lostList.length);
+        setFoundTotal(fRes.data.total ?? foundList.length);
         setMatches(mRes.data || []);
         setClaims(cRes.data || []);
       })
@@ -47,47 +53,51 @@ export default function UserDashboardPage() {
   const kpis = [
     {
       label: 'My Lost Reports',
-      value: lostItems.length,
+      value: lostTotal,
       icon: FileSearch,
+      barColor: 'bg-rose-500',
       tone: 'bg-rose-50 text-rose-600 ring-rose-600/15',
       to: '/browse',
     },
     {
       label: 'My Found Reports',
-      value: foundItems.length,
+      value: foundTotal,
       icon: CheckCircle,
-      tone: 'bg-teal-50 text-teal-600 ring-teal-600/15',
+      barColor: 'bg-[#10b981]',
+      tone: 'bg-emerald-50 text-emerald-600 ring-emerald-600/15',
       to: '/browse',
     },
     {
       label: 'AI Possible Matches',
       value: matches.length,
       icon: Sparkles,
-      tone: 'bg-indigo-50 text-indigo-600 ring-indigo-600/15',
+      barColor: 'bg-sky-500',
+      tone: 'bg-sky-50 text-sky-600 ring-sky-600/15',
       to: '/matches',
     },
     {
       label: 'Unread Alerts',
       value: unreadCount,
       icon: Bell,
+      barColor: 'bg-amber-500',
       tone: 'bg-amber-50 text-amber-600 ring-amber-600/15',
       to: '/notifications',
     },
   ];
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-7 sm:px-6 lg:px-8">
       <PageHeader
-        kicker="Personal Workspace"
+        kicker="PERSONAL WORKSPACE"
         title={`Welcome back, ${user?.full_name}`}
         description="Track your reported items, inspect AI match candidates, and follow claim verification."
         icon={LayoutDashboard}
         actions={
           <>
-            <Link to="/report-lost" className="btn-secondary text-xs">
+            <Link to="/report-lost" className="btn-secondary !py-2 text-xs">
               <PlusCircle className="h-4 w-4 text-rose-600" /> Report Lost
             </Link>
-            <Link to="/report-found" className="btn-primary text-xs">
+            <Link to="/report-found" className="btn-accent !py-2 text-xs">
               <PlusCircle className="h-4 w-4" /> Report Found
             </Link>
           </>
@@ -99,20 +109,23 @@ export default function UserDashboardPage() {
         {kpis.map((k) => {
           const Icon = k.icon;
           return (
-            <Link key={k.label} to={k.to} className="card-interactive p-5">
+            <Link key={k.label} to={k.to} className="card-interactive block p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                   {k.label}
                 </span>
                 <div className={`flex h-9 w-9 items-center justify-center rounded-xl ring-1 ring-inset ${k.tone}`}>
                   <Icon className="h-4 w-4" />
                 </div>
               </div>
-              <div className="mt-3 flex items-baseline justify-between">
+              <div className="mt-2.5 flex items-baseline justify-between">
                 <p className="font-mono text-3xl font-extrabold tabular-nums text-slate-900">
                   {k.value}
                 </p>
                 <ArrowUpRight className="h-4 w-4 text-slate-300" />
+              </div>
+              <div className="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                <div className={`h-full rounded-full ${k.barColor}`} style={{ width: k.value > 0 ? '68%' : '14%' }} />
               </div>
             </Link>
           );

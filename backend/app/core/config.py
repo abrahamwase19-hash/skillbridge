@@ -6,6 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 INSECURE_DEFAULT_SECRETS = {
     "dev-secret-key-change-in-production-min-32-chars-long",
     "change-this-to-a-long-random-256-bit-secret-key-in-production",
+    "toEGM-TAQEhR6RvopRITsOcKC0BA7KnI8Nxr-h_GBVedQGrlelJswLq84Gl_pmSd",
 }
 
 

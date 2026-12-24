@@ -14,35 +14,37 @@ const CAMPUS_PRESETS = [
 ];
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_FILES = 5;
 const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
 
-export default function ItemReportForm({ mode }) {
+export default function ItemReportForm({ mode, initialItem = null }) {
   const isLost = mode === 'lost';
+  const isEdit = Boolean(initialItem);
   const navigate = useNavigate();
   const toast = useToast();
 
   const [categories, setCategories] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [imageFile, setImageFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState('');
+  const [selectedImages, setSelectedImages] = useState([]);
 
-  const [form, setForm] = useState({
-    category_id: '',
-    item_name: '',
-    description: '',
-    color: '',
-    brand: '',
-    location_name: '',
-    latitude: '',
-    longitude: '',
-    item_date: new Date().toISOString().slice(0, 10),
-    contact_preference: 'in_app',
-    distinctive_features: '',
-    holding_location: 'Campus Security Desk',
-    sensitive_details: '',
-    additional_info: '',
-  });
+  const [form, setForm] = useState(() => ({
+    category_id: initialItem?.category?.id ? String(initialItem.category.id) : '',
+    item_name: initialItem?.item_name || '',
+    description: initialItem?.description || '',
+    color: initialItem?.color || '',
+    brand: initialItem?.brand || '',
+    location_name: initialItem?.location_name || '',
+    latitude: initialItem?.latitude != null ? String(initialItem.latitude) : '',
+    longitude: initialItem?.longitude != null ? String(initialItem.longitude) : '',
+    item_date: initialItem?.item_date || new Date().toISOString().slice(0, 10),
+    contact_preference: initialItem?.contact_preference || 'in_app',
+    distinctive_features: initialItem?.distinctive_features || '',
+    holding_location: initialItem?.holding_location || 'Campus Security Desk',
+    sensitive_details: initialItem?.sensitive_details || '',
+    additional_info: initialItem?.additional_info || '',
+    status: initialItem?.status === 'closed' ? 'closed' : 'open',
+  }));
 
   useEffect(() => {
     categoriesAPI
@@ -50,31 +52,48 @@ export default function ItemReportForm({ mode }) {
       .then(({ data }) => {
         setCategories(data || []);
         if (data?.length > 0) {
-          setForm((f) => ({ ...f, category_id: String(data[0].id) }));
+          setForm((f) => ({
+            ...f,
+            category_id: f.category_id || String(data[0].id),
+          }));
         }
       })
       .catch(() => setError('Unable to load item categories.'));
   }, []);
 
   const handleFileChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!ALLOWED_MIME.includes(file.type)) {
-      setError('Only JPEG, PNG, or WEBP images are supported.');
-      return;
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    const next = [...selectedImages];
+    for (const file of files) {
+      if (next.length >= MAX_FILES) {
+        setError(`You can upload up to ${MAX_FILES} images at once.`);
+        break;
+      }
+      if (!ALLOWED_MIME.includes(file.type)) {
+        setError('Only JPEG, PNG, or WEBP images are supported.');
+        continue;
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        setError('Each image must be 5 MB or smaller.');
+        continue;
+      }
+      next.push({ file, previewUrl: URL.createObjectURL(file) });
     }
-    if (file.size > MAX_FILE_BYTES) {
-      setError('Image size must be 5 MB or smaller.');
-      return;
+    if (next.length > selectedImages.length) {
+      setError('');
+      setSelectedImages(next);
     }
-    setError('');
-    setImageFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+    e.target.value = '';
   };
 
-  const clearImage = () => {
-    setImageFile(null);
-    setPreviewUrl('');
+  const removeImageAt = (index) => {
+    setSelectedImages((prev) => {
+      const removed = prev[index];
+      if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+      return prev.filter((_, idx) => idx !== index);
+    });
   };
 
   const applyPreset = (preset) => {
@@ -102,37 +121,59 @@ export default function ItemReportForm({ mode }) {
         longitude: form.longitude ? Number(form.longitude) : null,
       };
 
-      let created;
+      let targetItem;
+      const hasExistingImages = (initialItem?.images?.length || 0) > 0;
+
       if (isLost) {
-        const res = await itemsAPI.createLost({
+        const lostPayload = {
           ...common,
           date_lost: form.item_date,
           contact_preference: form.contact_preference,
           distinctive_features: form.distinctive_features.trim() || null,
-        });
-        created = res.data;
-        if (imageFile) {
-          await itemsAPI.uploadLostImage(created.id, imageFile, true);
+          ...(isEdit && ['open', 'matched', 'closed'].includes(initialItem.status)
+            ? { status: form.status }
+            : {}),
+        };
+        const res = isEdit
+          ? await itemsAPI.updateLost(initialItem.id, lostPayload)
+          : await itemsAPI.createLost(lostPayload);
+        targetItem = res.data;
+
+        for (let i = 0; i < selectedImages.length; i += 1) {
+          const isPrimary = !hasExistingImages && i === 0;
+          await itemsAPI.uploadLostImage(targetItem.id, selectedImages[i].file, isPrimary);
         }
       } else {
-        const res = await itemsAPI.createFound({
+        const foundPayload = {
           ...common,
           date_found: form.item_date,
           holding_location: form.holding_location.trim(),
           sensitive_details: form.sensitive_details.trim() || null,
           additional_info: form.additional_info.trim() || null,
-        });
-        created = res.data;
-        if (imageFile) {
-          await itemsAPI.uploadFoundImage(created.id, imageFile, true);
+          ...(isEdit && ['open', 'matched', 'closed'].includes(initialItem.status)
+            ? { status: form.status }
+            : {}),
+        };
+        const res = isEdit
+          ? await itemsAPI.updateFound(initialItem.id, foundPayload)
+          : await itemsAPI.createFound(foundPayload);
+        targetItem = res.data;
+
+        for (let i = 0; i < selectedImages.length; i += 1) {
+          const isPrimary = !hasExistingImages && i === 0;
+          await itemsAPI.uploadFoundImage(targetItem.id, selectedImages[i].file, isPrimary);
         }
       }
 
       toast.success(
-        isLost ? 'Lost item reported' : 'Found item reported',
+        isEdit
+          ? 'Report updated'
+          : isLost
+            ? 'Lost item reported'
+            : 'Found item reported',
         'AI matching has indexed your report.'
       );
-      navigate(`/items/${mode}/${created.id}`);
+      navigate(`/items/${mode}/${targetItem.id}`);
     } catch (err) {
       setError(err.response?.data?.detail || 'Failed to submit report. Please verify your inputs.');
     } finally {
@@ -380,46 +421,82 @@ export default function ItemReportForm({ mode }) {
             </div>
           </div>
         )}
+
+        {isEdit && ['open', 'matched', 'closed'].includes(initialItem.status) && (
+          <div className="max-w-xs">
+            <label className="mb-1.5 block text-sm font-semibold text-slate-700">
+              Report Status
+            </label>
+            <select
+              className="input-field"
+              value={form.status}
+              onChange={(e) => setForm({ ...form, status: e.target.value })}
+            >
+              <option value="open">Open (Active for AI Matching)</option>
+              <option value="closed">Closed (No Longer Seeking)</option>
+            </select>
+          </div>
+        )}
       </section>
 
       {/* Section 4: Photo Evidence */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <label className="block text-sm font-semibold text-slate-700">
-            Item Photograph (Improves AI Visual Matching)
+            {isEdit
+              ? 'Add Additional Photographs (Optional)'
+              : 'Item Photographs (Up to 5 — Improves AI Visual Matching)'}
           </label>
-          {previewUrl && (
-            <button
-              type="button"
-              onClick={clearImage}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:underline"
-            >
-              <X className="h-3.5 w-3.5" /> Remove photo
-            </button>
+          {selectedImages.length > 0 && (
+            <span className="font-mono text-xs text-slate-500">
+              {selectedImages.length}/{MAX_FILES} selected
+            </span>
           )}
         </div>
 
-        <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-7 text-center transition hover:border-indigo-400 hover:bg-indigo-50/30">
-          {previewUrl ? (
-            <div className="space-y-2">
-              <img src={previewUrl} alt="Upload preview" className="mx-auto h-44 rounded-xl object-contain" />
-              <p className="text-xs font-medium text-slate-500">{imageFile?.name}</p>
-            </div>
-          ) : (
-            <>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-slate-500 shadow-sm ring-1 ring-slate-200">
-                <Upload className="h-5 w-5" />
+        {selectedImages.length > 0 && (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            {selectedImages.map((entry, idx) => (
+              <div
+                key={entry.previewUrl}
+                className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1.5"
+              >
+                <img
+                  src={entry.previewUrl}
+                  alt={`Preview ${idx + 1}`}
+                  className="h-24 w-full rounded-lg object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeImageAt(idx)}
+                  aria-label={`Remove ${entry.file.name}`}
+                  className="absolute right-2 top-2 rounded-full bg-slate-900/80 p-1 text-white hover:bg-rose-600"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+                {idx === 0 && !(initialItem?.images?.length > 0) && (
+                  <span className="mt-1 block text-center text-[10px] font-bold text-indigo-600">
+                    Primary
+                  </span>
+                )}
               </div>
-              <span className="mt-3 text-sm font-semibold text-slate-700">
-                Click to upload item image
-              </span>
-              <span className="mt-0.5 text-xs text-slate-500">
-                JPEG, PNG, or WEBP up to 5 MB
-              </span>
-            </>
-          )}
+            ))}
+          </div>
+        )}
+
+        <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-6 text-center transition hover:border-indigo-400 hover:bg-indigo-50/30">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-slate-500 shadow-sm ring-1 ring-slate-200">
+            <Upload className="h-5 w-5" />
+          </div>
+          <span className="mt-3 text-sm font-semibold text-slate-700">
+            Click to upload item image(s)
+          </span>
+          <span className="mt-0.5 text-xs text-slate-500">
+            JPEG, PNG, or WEBP up to 5 MB each (max {MAX_FILES})
+          </span>
           <input
             type="file"
+            multiple
             accept="image/jpeg,image/png,image/webp"
             onChange={handleFileChange}
             className="hidden"
@@ -433,10 +510,12 @@ export default function ItemReportForm({ mode }) {
         </button>
         <button type="submit" disabled={submitting} className="btn-primary">
           {submitting
-            ? 'Submitting & Running AI Match...'
-            : isLost
-              ? 'Submit Lost Item Report'
-              : 'Submit Found Item Report'}
+            ? 'Saving & Running AI Match...'
+            : isEdit
+              ? 'Save Report Changes'
+              : isLost
+                ? 'Submit Lost Item Report'
+                : 'Submit Found Item Report'}
         </button>
       </div>
     </form>

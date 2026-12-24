@@ -216,6 +216,15 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 );
 
 -- ------------------------------------------------------------------------------
+-- 12. system_settings
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS system_settings (
+    key VARCHAR(80) PRIMARY KEY,
+    value JSONB NOT NULL DEFAULT '{}'::jsonb,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ------------------------------------------------------------------------------
 -- Indexing Strategy
 -- ------------------------------------------------------------------------------
 CREATE INDEX IF NOT EXISTS idx_users_role_id ON users(role_id);

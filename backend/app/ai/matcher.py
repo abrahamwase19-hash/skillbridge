@@ -10,6 +10,7 @@ from app.ai.preprocessor import compute_color_similarity
 from app.ai.text_similarity import compute_text_similarity
 
 WEIGHTS_FILE = Path(__file__).resolve().parent / "weights.json"
+AI_WEIGHTS_SETTING_KEY = "ai_match_weights"
 
 DEFAULT_WEIGHTS: Dict[str, float] = {
     "text": 0.25,
@@ -21,8 +22,18 @@ DEFAULT_WEIGHTS: Dict[str, float] = {
 }
 
 
-def get_match_weights() -> Dict[str, float]:
-    """Load current AI matching weights from disk or return defaults."""
+def get_match_weights(db: Optional[Any] = None) -> Dict[str, float]:
+    """Load current AI matching weights from DB settings, disk fallback, or defaults."""
+    if db is not None:
+        try:
+            from app.models import SystemSetting
+
+            row = db.query(SystemSetting).filter(SystemSetting.key == AI_WEIGHTS_SETTING_KEY).first()
+            if row and isinstance(row.value, dict) and all(k in row.value for k in DEFAULT_WEIGHTS):
+                return {k: float(row.value[k]) for k in DEFAULT_WEIGHTS}
+        except Exception:
+            pass
+
     if WEIGHTS_FILE.is_file():
         try:
             data = json.loads(WEIGHTS_FILE.read_text(encoding="utf-8"))
@@ -33,13 +44,27 @@ def get_match_weights() -> Dict[str, float]:
     return dict(DEFAULT_WEIGHTS)
 
 
-def set_match_weights(new_weights: Dict[str, float]) -> Dict[str, float]:
-    """Validate and persist updated matching weights."""
+def set_match_weights(new_weights: Dict[str, float], db: Optional[Any] = None) -> Dict[str, float]:
+    """Validate and persist updated matching weights to DB settings (and local fallback)."""
     total = sum(float(new_weights[k]) for k in DEFAULT_WEIGHTS)
     if abs(total - 1.0) > 1e-4:
         raise ValueError(f"Weights must sum to 1.0 (got {total:.4f})")
     clean = {k: round(float(new_weights[k]), 4) for k in DEFAULT_WEIGHTS}
-    WEIGHTS_FILE.write_text(json.dumps(clean, indent=2), encoding="utf-8")
+
+    if db is not None:
+        from app.models import SystemSetting
+
+        row = db.query(SystemSetting).filter(SystemSetting.key == AI_WEIGHTS_SETTING_KEY).first()
+        if row:
+            row.value = clean
+        else:
+            db.add(SystemSetting(key=AI_WEIGHTS_SETTING_KEY, value=clean))
+        db.flush()
+
+    try:
+        WEIGHTS_FILE.write_text(json.dumps(clean, indent=2), encoding="utf-8")
+    except Exception:
+        pass
     return clean
 
 

@@ -2,6 +2,7 @@ from datetime import date, timedelta
 from sqlalchemy.orm import Session
 
 from app.api.v1.categories import ensure_default_categories
+from app.core.config import settings
 from app.core.security import hash_password
 from app.models import FoundItem, LostItem, Role, User
 from app.services.auth_service import ensure_default_roles_and_categories
@@ -9,9 +10,13 @@ from app.services.match_service import run_matching_for_found_item
 
 
 def seed_demo_data(db: Session) -> None:
-    """Seed initial roles, categories, demo accounts, and sample campus items on empty DB."""
+    """Seed initial roles, categories, and (outside production) demo accounts/items on empty DB."""
     ensure_default_roles_and_categories(db)
     ensure_default_categories(db)
+    db.commit()
+
+    if settings.ENVIRONMENT.lower().strip() == "production":
+        return
 
     if db.query(User).count() > 0:
         return

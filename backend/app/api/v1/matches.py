@@ -88,8 +88,11 @@ def list_matches(
 
 
 @router.get("/weights")
-def get_weights(current_user: User = Depends(get_current_user)):
-    return get_match_weights()
+def get_weights(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return get_match_weights(db=db)
 
 
 @router.put("/weights")
@@ -99,7 +102,7 @@ def update_weights(
     current_user: User = Depends(require_roles(["admin"])),
     db: Session = Depends(get_db),
 ):
-    updated = set_match_weights(payload.model_dump())
+    updated = set_match_weights(payload.model_dump(), db=db)
     record_audit_log(
         db=db,
         action="AI_WEIGHTS_UPDATED",
@@ -135,9 +138,10 @@ def recompute_matches(
 def evaluate_ai_performance(
     threshold: float = Query(default=45.0, ge=0, le=100),
     current_user: User = Depends(require_roles(["admin", "moderator"])),
+    db: Session = Depends(get_db),
 ):
     pairs = get_benchmark_sample_pairs()
-    weights = get_match_weights()
+    weights = get_match_weights(db=db)
     metrics = compute_classification_metrics(pairs, threshold=threshold, weights=weights)
     metrics["weights"] = weights
     return metrics

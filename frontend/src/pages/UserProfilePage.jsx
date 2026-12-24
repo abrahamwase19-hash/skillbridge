@@ -84,23 +84,26 @@ export default function UserProfilePage() {
       />
 
       {/* Identity Summary Card */}
-      <div className="card flex flex-wrap items-center justify-between gap-4 p-6">
-        <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 font-display text-lg font-extrabold text-white">
-            {initials}
+      <div className="card relative overflow-hidden p-6">
+        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500" />
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-800 font-display text-lg font-extrabold text-white shadow-md">
+              {initials}
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">{user?.full_name}</h2>
+              <p className="text-sm text-slate-500">{user?.email}</p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">{user?.full_name}</h2>
-            <p className="text-sm text-slate-500">{user?.email}</p>
+          <div className="flex items-center gap-2">
+            <span className="rounded-lg bg-indigo-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-indigo-700 ring-1 ring-indigo-600/15">
+              {user?.role?.name}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-600/15">
+              <ShieldCheck className="h-3.5 w-3.5" /> Active Account
+            </span>
           </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="rounded-lg bg-indigo-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-indigo-700 ring-1 ring-indigo-600/15">
-            {user?.role?.name}
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-600/15">
-            <ShieldCheck className="h-3.5 w-3.5" /> Active Account
-          </span>
         </div>
       </div>
 

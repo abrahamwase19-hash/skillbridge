@@ -16,8 +16,9 @@ class WebSocketManager:
     def set_event_loop(self, loop: asyncio.AbstractEventLoop) -> None:
         self._loop = loop
 
-    async def connect(self, user_id: uuid.UUID, websocket: WebSocket) -> None:
-        await websocket.accept()
+    async def connect(self, user_id: uuid.UUID, websocket: WebSocket, already_accepted: bool = False) -> None:
+        if not already_accepted:
+            await websocket.accept()
         self._connections[str(user_id)].append(websocket)
 
     def disconnect(self, user_id: uuid.UUID, websocket: WebSocket) -> None:

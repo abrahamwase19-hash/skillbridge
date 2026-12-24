@@ -67,10 +67,39 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="card p-6 sm:p-10">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-6">
+    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="card grid overflow-hidden lg:grid-cols-12">
+        {/* Left Brand Panel */}
+        <div className="hidden flex-col justify-between bg-[#1b2430] p-8 text-white lg:col-span-5 lg:flex">
           <div>
+            <BrandLogo dark showSubtitle />
+            <h2 className="mt-8 text-2xl font-extrabold leading-snug text-white">
+              Join the Campus Recovery Network
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              Create your account to file lost or found reports, receive real-time AI match alerts,
+              and verify ownership through campus staff.
+            </p>
+          </div>
+
+          <div className="space-y-3 border-t border-white/10 pt-6 text-xs text-slate-300">
+            <div className="flex items-center gap-2.5">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+              <span>6-factor AI matching across text, images, and location</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-sky-400" />
+              <span>Hidden proof verification &amp; protected contact info</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Form Panel */}
+        <div className="p-6 sm:p-10 lg:col-span-7">
+          <div className="mb-6 lg:hidden">
+            <BrandLogo showSubtitle />
+          </div>
+          <div className="border-b border-slate-100 pb-5">
             <p className="section-kicker">Campus Onboarding</p>
             <h1 className="mt-1 text-2xl font-extrabold text-slate-900">
               Create your FindBack account
@@ -79,10 +108,6 @@ export default function RegisterPage() {
               Register as a student, faculty/staff member, or campus visitor.
             </p>
           </div>
-          <div className="hidden sm:block">
-            <BrandLogo />
-          </div>
-        </div>
 
         {error && (
           <div
@@ -260,12 +285,13 @@ export default function RegisterPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Already registered?{' '}
-          <Link to="/login" className="font-semibold text-indigo-600 hover:underline">
-            Sign in
-          </Link>
-        </p>
+          <p className="mt-6 text-center text-sm text-slate-600">
+            Already registered?{' '}
+            <Link to="/login" className="font-semibold text-indigo-600 hover:underline">
+              Sign in
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );
